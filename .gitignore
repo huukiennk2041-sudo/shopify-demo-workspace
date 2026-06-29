@@ -1,0 +1,36 @@
+# Secrets & credentials
+resources.md
+
+# Browser session data
+chrome-profile/
+
+# Subprojects (managed by their own git repos)
+backend/
+frontend/
+
+# Dependencies
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Build output
+dist/
+build/
+.cache/
+
+# Environment
+.env
+.env.*
