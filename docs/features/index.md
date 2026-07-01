@@ -6,3 +6,4 @@
 |-------|---------|-------|
 | example | 1 | [example/index.md](./example/index.md) |
 | dispute-protection | 6 | [dispute-protection/index.md](./dispute-protection/index.md) |
+| trust-badge | 3 | [trust-badge/index.md](./trust-badge/index.md) |

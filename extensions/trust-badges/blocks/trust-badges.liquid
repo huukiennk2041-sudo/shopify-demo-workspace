@@ -1,0 +1,91 @@
+{% comment %}
+  Trust Badges App Block
+  Fetches badge data from App Proxy and renders section with icons.
+  If no badges exist, renders nothing (AC-07).
+{% endcomment %}
+
+{{ 'trust-badges.css' | asset_url | stylesheet_tag }}
+
+<div id="tb-trust-badges" class="tb-section" style="display: none;"></div>
+
+<script>
+  (function() {
+    var container = document.getElementById('tb-trust-badges');
+    if (!container) return;
+
+    var shopDomain = '{{ shop.permanent_domain }}';
+    var proxyUrl = '/apps/trust-badges/badges?shop=' + encodeURIComponent(shopDomain);
+
+    fetch(proxyUrl)
+      .then(function(res) {
+        if (!res.ok) throw new Error('Failed to fetch badges');
+        return res.json();
+      })
+      .then(function(data) {
+        var badges = data.badges || [];
+        var settings = data.settings || {};
+
+        // AC-07: If no badges, don't render anything
+        if (badges.length === 0) return;
+
+        var html = '';
+
+        // Section title (AC-04)
+        if (settings.sectionTitle) {
+          html += '<h2 class="tb-section-title">' + escapeHtml(settings.sectionTitle) + '</h2>';
+        }
+
+        html += '<div class="tb-list">';
+
+        // Render badges in order (AC-02 — already sorted by position from backend)
+        for (var i = 0; i < badges.length; i++) {
+          var badge = badges[i];
+          html += '<div class="tb-item">';
+          html += '  <div class="tb-icon-wrapper">' + getIconSvg(badge.icon) + '</div>';
+          html += '  <div class="tb-content">';
+          html += '    <p class="tb-badge-title">' + escapeHtml(badge.title) + '</p>';
+          if (badge.description) {
+            html += '    <p class="tb-badge-description">' + escapeHtml(badge.description) + '</p>';
+          }
+          html += '  </div>';
+          html += '</div>';
+        }
+
+        html += '</div>';
+
+        container.innerHTML = html;
+        container.style.display = 'block';
+      })
+      .catch(function() {
+        // R03: On error, don't show anything — no crash, no technical error
+      });
+
+    function escapeHtml(str) {
+      var div = document.createElement('div');
+      div.appendChild(document.createTextNode(str));
+      return div.innerHTML;
+    }
+
+    function getIconSvg(icon) {
+      var icons = {
+        sparkle: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"/></svg>',
+        star: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        lock: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>',
+        truck: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+        shield: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+        heart: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>',
+        check: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+        clock: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+      };
+      return icons[icon] || '';
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Trust Badges",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}

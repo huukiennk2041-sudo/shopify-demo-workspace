@@ -1,0 +1,360 @@
+================================================================================
+                    TRUST BADGE MANAGER - SHOPIFY APP
+                    User Story & Kế hoạch triển khai
+================================================================================
+
+1. TỔNG QUAN
+================================================================================
+
+Tên app:        Trust Badge Manager
+Mô tả:          App Shopify cho phép merchant tạo và quản lý các trust badge
+                hiển thị trên storefront (trang sản phẩm, trang chủ...).
+                Merchant tùy chỉnh tiêu đề section, chọn icon, nhập nội dung,
+                sắp xếp thứ tự badge. Storefront hiển thị qua Theme App Extension.
+
+Tech Stack:
+  - Frontend (Admin):    React + Shopify Polaris
+  - Backend:             Node.js (Remix)
+  - Cơ sở dữ liệu:      SQLite (dev) hoặc PostgreSQL (production)
+  - Xác thực:            Shopify OAuth (có sẵn trong Shopify CLI template)
+  - Extension:           Theme App Extension (App Block)
+  - Hosting:             Shopify CLI dev / deploy
+
+================================================================================
+
+2. USER STORIES
+================================================================================
+
+------------------------------------------------------------------------------
+US-01: Merchant tạo và quản lý trust badges
+------------------------------------------------------------------------------
+
+Tiêu đề:   Quản lý Trust Badges trong Admin
+
+Với tư cách:  Shopify merchant
+Tôi muốn:    tạo, sửa, xóa và sắp xếp các trust badge trong trang admin của app
+Để:           tôi có thể tùy chỉnh nội dung trust badge hiển thị trên store
+
+Tiêu chí chấp nhận:
+  AC-01: Merchant thấy danh sách các badge hiện tại khi vào app
+  AC-02: Merchant tạo badge mới với: icon (chọn từ danh sách), tiêu đề, mô tả
+  AC-03: Merchant sửa nội dung badge đã tạo
+  AC-04: Merchant xóa badge (có xác nhận trước khi xóa)
+  AC-05: Merchant kéo thả (drag & drop) để sắp xếp thứ tự badge
+  AC-06: Merchant tùy chỉnh tiêu đề section (vd: "Why choose Cocopup?")
+  AC-07: Tối đa 6 badges, hiện thông báo khi đạt giới hạn
+  AC-08: Dữ liệu lưu xuống database, load lại khi vào app
+
+Giao diện tham khảo (Admin):
+  +----------------------------------------------------------+
+  |  Trust Badge Manager                                      |
+  |                                                          |
+  |  Tiêu đề section: [Why choose Cocopup?          ]       |
+  |                                                          |
+  |  Danh sách badges:                                       |
+  |  +------------------------------------------------------+|
+  |  | [kéo] [sparkle]  Trusted by 100,000+ Dog...  [Sửa] [Xóa] ||
+  |  | [kéo] [star]     Top Rated on Trustpilot     [Sửa] [Xóa] ||
+  |  | [kéo] [lock]     Secure Checkout             [Sửa] [Xóa] ||
+  |  +------------------------------------------------------+|
+  |                                                          |
+  |  [+ Thêm Badge]                             [Lưu]       |
+  +----------------------------------------------------------+
+
+  Modal khi Thêm/Sửa:
+  +----------------------------------+
+  |  Thêm Badge                      |
+  |                                  |
+  |  Icon:  [v Chọn icon        ]    |
+  |  Tiêu đề: [                ]     |
+  |  Mô tả:   [                ]     |
+  |                                  |
+  |  [Hủy]              [Lưu]       |
+  +----------------------------------+
+
+Danh sách icon có sẵn (built-in):
+  - sparkle   (tin tưởng)
+  - star      (đánh giá)
+  - lock      (bảo mật)
+  - truck     (vận chuyển)
+  - shield    (bảo vệ)
+  - heart     (yêu thích)
+  - check     (đảm bảo)
+  - clock     (nhanh chóng)
+
+------------------------------------------------------------------------------
+US-02: Hiển thị trust badges trên Storefront
+------------------------------------------------------------------------------
+
+Tiêu đề:   Hiển thị Trust Badges trên Storefront
+
+Với tư cách:  Khách hàng (shopper)
+Tôi muốn:    thấy các trust badge trên trang sản phẩm / trang chủ
+Để:           tôi cảm thấy tin tưởng hơn khi mua hàng
+
+Tiêu chí chấp nhận:
+  AC-01: Trust badges hiển thị đúng nội dung merchant đã cấu hình
+  AC-02: Hiển thị theo thứ tự merchant đã sắp xếp
+  AC-03: Mỗi badge gồm: icon (trong hình tròn), tiêu đề (in đậm), mô tả
+  AC-04: Tiêu đề section hiển thị phía trên (vd: "Why choose Cocopup?")
+  AC-05: Responsive - hiển thị tốt trên mobile và desktop
+  AC-06: Merchant có thể thêm App Block vào bất kỳ vị trí nào trong theme editor
+  AC-07: Nếu không có badge nào, không render gì (không hiện section trống)
+
+Giao diện tham khảo (Storefront - theo mockup):
+  +----------------------------------------------------------+
+  |  Why choose Cocopup?                                      |
+  |                                                          |
+  |  (sparkle)  Trusted by 100,000+ Dog Parents              |
+  |             Happy paws makes happy paw-rents!             |
+  |                                                          |
+  |  (star)     Top Rated on Trustpilot                      |
+  |             Over 9,000 5 Star Reviews.                   |
+  |                                                          |
+  |  (lock)     Secure Checkout                              |
+  |             Fast, encrypted, safe, reliable, seamless.   |
+  +----------------------------------------------------------+
+
+------------------------------------------------------------------------------
+US-03: Xác thực & Đa cửa hàng (Multi-tenant)
+------------------------------------------------------------------------------
+
+Tiêu đề:   Xác thực và phân tách dữ liệu theo shop
+
+Với tư cách:  Developer
+Tôi muốn:    app sử dụng Shopify OAuth và lưu dữ liệu riêng theo từng shop
+Để:           mỗi merchant chỉ thấy và quản lý badge của mình
+
+Tiêu chí chấp nhận:
+  AC-01: App sử dụng Shopify OAuth flow (Shopify CLI template có sẵn)
+  AC-02: Mỗi shop có dữ liệu badge riêng biệt (multi-tenant theo shop domain)
+  AC-03: API endpoint kiểm tra session trước khi xử lý request
+  AC-04: App Proxy endpoint phục vụ dữ liệu badge cho storefront (public,
+         lọc theo shop)
+
+================================================================================
+
+3. THIẾT KẾ CƠ SỞ DỮ LIỆU
+================================================================================
+
+Bảng: badges
+  - id              INTEGER PRIMARY KEY AUTOINCREMENT
+  - shop            TEXT NOT NULL          -- tên miền shop (khóa multi-tenant)
+  - icon            TEXT NOT NULL          -- tên icon (sparkle, star, lock...)
+  - title           TEXT NOT NULL          -- tiêu đề badge
+  - description     TEXT NOT NULL          -- mô tả badge
+  - position        INTEGER NOT NULL       -- thứ tự sắp xếp (0, 1, 2...)
+  - created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+  - updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+
+Bảng: settings
+  - id              INTEGER PRIMARY KEY AUTOINCREMENT
+  - shop            TEXT NOT NULL UNIQUE   -- tên miền shop
+  - section_title   TEXT DEFAULT 'Why choose us?'
+  - created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+  - updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+
+================================================================================
+
+4. API ENDPOINTS
+================================================================================
+
+Tất cả admin endpoints yêu cầu Shopify session (auth middleware).
+
+  GET    /api/badges          -> Lấy danh sách badges của shop hiện tại
+  POST   /api/badges          -> Tạo badge mới
+  PUT    /api/badges/:id      -> Cập nhật badge
+  DELETE /api/badges/:id      -> Xóa badge
+  PUT    /api/badges/reorder  -> Cập nhật thứ tự (body: { orderedIds: [3,1,2] })
+
+  GET    /api/settings        -> Lấy settings (tiêu đề section)
+  PUT    /api/settings        -> Cập nhật settings
+
+  --- App Proxy (public, không cần auth) ---
+  GET    /apps/trust-badges/data?shop=xxx  -> Trả về badges + settings cho storefront
+
+================================================================================
+
+5. KẾ HOẠCH TRIỂN KHAI
+================================================================================
+
+Tổng cộng: 8 tasks
+
+------------------------------------------------------------------------------
+Task 1: Khởi tạo project với Shopify CLI
+------------------------------------------------------------------------------
+  Mô tả:
+    - Chạy: npm init @shopify/app@latest
+    - Chọn template: Remix
+    - Xác nhận: app chạy được, mở được trong Shopify Admin
+    - Auth đã có sẵn trong template, không cần tự code OAuth
+
+  File liên quan:
+    shopify.app.toml
+    app/
+    package.json
+
+------------------------------------------------------------------------------
+Task 2: Tạo database schema & migration
+------------------------------------------------------------------------------
+  Mô tả:
+    - Tạo file migration cho bảng `badges` và `settings`
+    - Sử dụng Prisma (có sẵn trong template)
+    - Seed data: 3 badges mẫu (sparkle, star, lock) như mockup
+
+  File liên quan:
+    prisma/schema.prisma
+    prisma/migrations/
+    prisma/seed.js (tùy chọn)
+
+------------------------------------------------------------------------------
+Task 3: Xây dựng API endpoints (backend)
+------------------------------------------------------------------------------
+  Mô tả:
+    - CRUD badges: GET (danh sách), POST (tạo), PUT (sửa), DELETE (xóa)
+    - Reorder endpoint: PUT /api/badges/reorder
+    - Settings: GET, PUT /api/settings
+    - Mỗi endpoint kiểm tra session.shop trước khi truy vấn
+    - Validation: tiêu đề bắt buộc, icon phải nằm trong danh sách cho phép
+
+  File liên quan:
+    app/routes/api.badges.jsx
+    app/routes/api.badges.$id.jsx
+    app/routes/api.settings.jsx
+
+------------------------------------------------------------------------------
+Task 4: Xây dựng Admin UI - Danh sách badges
+------------------------------------------------------------------------------
+  Mô tả:
+    - Trang chính: hiển thị danh sách badges
+    - Dùng Polaris components: Page, Card, ResourceList, Button, TextField
+    - Drag & drop: sử dụng @dnd-kit hoặc tương tự
+    - Nút "Thêm Badge" mở modal
+    - Nút "Lưu" gọi API lưu thứ tự + tiêu đề section
+    - Hiện thông báo toast khi lưu thành công/thất bại
+
+  File liên quan:
+    app/routes/app._index.jsx
+
+------------------------------------------------------------------------------
+Task 5: Xây dựng Admin UI - Modal Thêm/Sửa Badge
+------------------------------------------------------------------------------
+  Mô tả:
+    - Modal với form: Icon (Select), Tiêu đề (TextField), Mô tả (TextField)
+    - Icon select hiển thị preview icon đã chọn
+    - Validation: bắt buộc nhập tiêu đề
+    - Gọi API POST (tạo mới) hoặc PUT (cập nhật)
+
+  File liên quan:
+    app/components/BadgeModal.jsx
+
+------------------------------------------------------------------------------
+Task 6: Tạo Theme App Extension
+------------------------------------------------------------------------------
+  Mô tả:
+    - Chạy: shopify app generate extension --type theme_app_extension
+    - Tạo App Block: trust-badges.liquid
+    - Render: tiêu đề section + danh sách badges với icon, tiêu đề, mô tả
+    - CSS: responsive, đúng theo mockup (icon trong hình tròn, tiêu đề in đậm)
+    - Dữ liệu lấy từ App Proxy bằng JavaScript fetch
+
+  File liên quan:
+    extensions/trust-badges/
+      blocks/trust-badges.liquid
+      assets/trust-badges.css
+      snippets/badge-icon.liquid    (chứa SVG icons)
+
+------------------------------------------------------------------------------
+Task 7: Cấu hình App Proxy
+------------------------------------------------------------------------------
+  Mô tả:
+    - Trong shopify.app.toml, cấu hình app proxy:
+        subpath: "trust-badges"
+        url: "/apps/trust-badges"
+    - Tạo route xử lý proxy request, trả về JSON (badges + settings)
+    - Theme Extension dùng JavaScript gọi tới App Proxy để lấy dữ liệu
+    - Xác thực HMAC signature từ Shopify
+
+  File liên quan:
+    shopify.app.toml (thêm proxy config)
+    app/routes/apps.trust-badges.jsx
+
+------------------------------------------------------------------------------
+Task 8: Kiểm thử end-to-end & hoàn thiện
+------------------------------------------------------------------------------
+  Mô tả:
+    - Cài app lên dev store
+    - Tạo badges trong admin, xác nhận lưu thành công
+    - Vào theme editor, thêm App Block "Trust Badges"
+    - Xác nhận hiển thị đúng trên storefront (đúng nội dung, đúng thứ tự)
+    - Kiểm tra responsive (mobile)
+    - Kiểm tra xóa badge, sắp xếp lại, đổi tiêu đề section
+    - Sửa lỗi nếu có
+
+================================================================================
+
+6. CẤU TRÚC THƯ MỤC DỰ KIẾN
+================================================================================
+
+trust-badge-app/
+  app/
+    routes/
+      app._index.jsx          # Giao diện Admin chính
+      api.badges.jsx           # GET (danh sách), POST (tạo mới)
+      api.badges.$id.jsx       # PUT (cập nhật), DELETE (xóa)
+      api.badges.reorder.jsx   # PUT (sắp xếp lại)
+      api.settings.jsx         # GET, PUT (cài đặt section)
+      apps.trust-badges.jsx    # App Proxy endpoint (public)
+    components/
+      BadgeModal.jsx           # Modal thêm/sửa badge
+      BadgeList.jsx            # Danh sách badge với kéo thả
+      IconPicker.jsx           # Component chọn icon
+  extensions/
+    trust-badges/
+      blocks/
+        trust-badges.liquid    # App Block cho storefront
+      assets/
+        trust-badges.css       # Style cho storefront
+      snippets/
+        badge-icon.liquid      # Chứa các SVG icon
+  prisma/
+    schema.prisma              # Định nghĩa cơ sở dữ liệu
+  shopify.app.toml             # Cấu hình app + proxy
+  package.json
+
+================================================================================
+
+7. DANH SÁCH ICON SVG
+================================================================================
+
+8 icon có sẵn, render bằng SVG inline trong cả admin và storefront:
+
+  sparkle  - ngôi sao lấp lánh (tin tưởng)
+  star     - 5 sao review (đánh giá)
+  lock     - ổ khóa (bảo mật checkout)
+  truck    - xe tải (miễn phí vận chuyển)
+  shield   - lá chắn (bảo vệ người mua)
+  heart    - trái tim (yêu thích)
+  check    - dấu check (đảm bảo chất lượng)
+  clock    - đồng hồ (giao hàng nhanh)
+
+================================================================================
+
+8. LƯU Ý KHI THỰC HIỆN
+================================================================================
+
+  1. Auth đã có sẵn trong Shopify CLI template - KHÔNG cần tự code OAuth flow.
+  2. Multi-tenant: luôn lọc theo session.shop trong mọi truy vấn database.
+  3. App Proxy cần xác thực HMAC signature từ Shopify để đảm bảo an toàn.
+  4. Theme App Extension là static - deploy 1 lần, merchant tự thêm vào theme
+     thông qua theme editor.
+  5. Giới hạn tối đa 6 badges để giao diện không quá dài.
+  6. Tiêu đề section mặc định là "Why choose us?" nếu merchant chưa tùy chỉnh.
+  7. Khi xóa badge, tự động cập nhật lại position của các badge còn lại.
+  8. Nên thêm loading state và toast notification trong admin UI.
+  9. CSS storefront nên dùng class có prefix (vd: .tb-*) để tránh xung đột
+     với theme CSS.
+
+================================================================================
+                              --- HẾT ---
+================================================================================

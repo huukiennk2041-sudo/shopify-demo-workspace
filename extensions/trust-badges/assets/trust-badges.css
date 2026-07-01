@@ -1,0 +1,98 @@
+/* Trust Badges — Storefront Styles */
+/* Prefix .tb-* to avoid conflicts with theme CSS */
+
+.tb-section {
+  padding: 32px 16px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.tb-section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 24px;
+  text-align: left;
+  color: inherit;
+}
+
+.tb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tb-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.tb-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 50%;
+  background-color: #f0f0f0;
+  color: #333;
+  flex-shrink: 0;
+}
+
+.tb-icon-wrapper svg {
+  width: 24px;
+  height: 24px;
+}
+
+.tb-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.tb-badge-title {
+  font-weight: 700;
+  font-size: 1rem;
+  margin: 0 0 4px 0;
+  color: inherit;
+}
+
+.tb-badge-description {
+  font-size: 0.875rem;
+  margin: 0;
+  color: #666;
+  line-height: 1.5;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Responsive — mobile */
+@media (max-width: 480px) {
+  .tb-section {
+    padding: 24px 12px;
+  }
+
+  .tb-section-title {
+    font-size: 1.25rem;
+    margin-bottom: 16px;
+  }
+
+  .tb-icon-wrapper {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+
+  .tb-icon-wrapper svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .tb-badge-title {
+    font-size: 0.9375rem;
+  }
+
+  .tb-badge-description {
+    font-size: 0.8125rem;
+  }
+}
